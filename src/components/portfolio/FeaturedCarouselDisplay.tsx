@@ -1,6 +1,7 @@
 'use client'
 
 import { FeaturedCarouselSection } from '@/lib/content-schema'
+import { carouselHref } from '@/lib/carousel-href'
 import { FeaturedCarousel } from './FeaturedCarousel'
 
 interface Props {
@@ -9,10 +10,9 @@ interface Props {
 }
 
 export function FeaturedCarouselDisplay({ section, portfolioSlug }: Props) {
-  // Transform section.items to the FeaturedProject[] format expected by FeaturedCarousel
-  const projects = section.items.map(item => ({
+  const projects = section.items.filter(item => item.imageUrl || item.title?.trim()).map(item => ({
     id: item.id,
-    slug: item.link?.split('/').filter(Boolean).pop() || item.id, // Extract project slug from link
+    href: carouselHref(item.link, item.category, portfolioSlug),
     title: item.title,
     venue: null,
     year: null,
@@ -20,8 +20,6 @@ export function FeaturedCarouselDisplay({ section, portfolioSlug }: Props) {
     featuredImageAlt: item.title,
     featuredImageWidth: item.width,
     featuredImageHeight: item.height,
-    categorySlug: item.category || 'work',
-    categoryName: item.category || 'Work',
   }))
 
   if (projects.length === 0) {
@@ -30,7 +28,6 @@ export function FeaturedCarouselDisplay({ section, portfolioSlug }: Props) {
 
   return (
     <FeaturedCarousel
-      portfolioSlug={portfolioSlug}
       projects={projects}
       heading={section.heading}
       autoRotate={section.autoRotate}

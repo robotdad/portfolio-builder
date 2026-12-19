@@ -11,7 +11,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '../share
 
 interface FeaturedProject {
   id: string
-  slug: string
+  href: string | null
   title: string
   venue: string | null
   year: string | null
@@ -19,12 +19,9 @@ interface FeaturedProject {
   featuredImageAlt?: string
   featuredImageWidth?: number
   featuredImageHeight?: number
-  categorySlug: string
-  categoryName: string
 }
 
 interface FeaturedCarouselProps {
-  portfolioSlug: string
   projects: FeaturedProject[]
   heading?: string
   autoRotate?: boolean
@@ -35,9 +32,21 @@ interface FeaturedCarouselProps {
 // CAROUSEL SLIDE COMPONENT
 // =============================================================================
 
+function SlideLink({ href, active, children }: {
+  href: string | null
+  active: boolean
+  children: React.ReactNode
+}) {
+  if (!href) return <div className="carousel-slide-link">{children}</div>
+  return (
+    <Link href={href} tabIndex={active ? 0 : -1} className="carousel-slide-link">
+      {children}
+    </Link>
+  )
+}
+
 interface CarouselSlideProps {
   project: FeaturedProject
-  portfolioSlug: string
   isActive: boolean
   isExiting: boolean
   transitionDuration: number
@@ -45,15 +54,10 @@ interface CarouselSlideProps {
 
 function CarouselSlide({
   project,
-  portfolioSlug,
   isActive,
   isExiting,
   transitionDuration,
 }: CarouselSlideProps) {
-  // Build href: /category/project for published, /preview/category/project for preview
-  const basePath = portfolioSlug ? `/${portfolioSlug}` : ''
-  const href = `${basePath}/${project.categorySlug}/${project.slug}`
-
   // Detect portrait images to adjust cropping - show top of subject instead of center
   const isPortrait =
     project.featuredImageWidth &&
@@ -79,7 +83,7 @@ function CarouselSlide({
         transitionDuration: `${transitionDuration}ms`,
       }}
     >
-      <Link href={href} className="carousel-slide-link">
+      <SlideLink href={project.href} active={isActive}>
         {project.featuredImageUrl ? (
           <>
             {/* Portrait images: blurred ambient background fills the letterbox
@@ -121,7 +125,7 @@ function CarouselSlide({
             </p>
           </div>
         </div>
-      </Link>
+      </SlideLink>
     </div>
   )
 }
@@ -144,7 +148,6 @@ function CarouselSlide({
  * - Responsive: 16:9 desktop, 4:3 mobile (portrait images shown in full with blurred ambient bg)
  */
 export function FeaturedCarousel({
-  portfolioSlug,
   projects,
   heading = 'Featured Work',
   autoRotate = true,
@@ -467,7 +470,6 @@ export function FeaturedCarousel({
               <CarouselSlide
                 key={project.id}
                 project={project}
-                portfolioSlug={portfolioSlug}
                 isActive={index === currentIndex}
                 isExiting={index === previousIndex}
                 transitionDuration={transitionDuration}

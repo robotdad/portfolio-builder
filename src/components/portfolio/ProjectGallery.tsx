@@ -110,10 +110,6 @@ export function ProjectGallery({
         className={className}
       >
         {validImages.map((image, index) => {
-          // Use natural aspect ratio when dimensions are available
-          const imageAspect = image.width && image.height
-            ? image.width / image.height
-            : undefined
           return (
             <button
               key={image.id}
@@ -121,7 +117,6 @@ export function ProjectGallery({
               type="button"
               onClick={() => handleImageClick(index)}
               className="project-gallery-item"
-              style={imageAspect ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
               aria-label={`View ${image.altText || 'gallery image'} in full screen`}
             >
               <Image

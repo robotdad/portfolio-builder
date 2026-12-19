@@ -419,7 +419,6 @@ function GallerySectionView({ section }: { section: GallerySection }) {
               type="button"
               onClick={() => handleImageClick(index)}
               className="project-gallery-item"
-              style={image.width && image.height ? { aspectRatio: `${image.width} / ${image.height}` } : undefined}
               aria-label={`View ${image.altText || 'image'} in lightbox`}
             >
               <Image

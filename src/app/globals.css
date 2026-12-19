@@ -5659,18 +5659,13 @@ textarea:focus-visible {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 2; /* Fallback when image dimensions unavailable; inline style overrides with actual ratio */
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   border: none;
   padding: 0;
   cursor: zoom-in;
-  transition: transform var(--transition-normal);
-}
-
-.project-gallery-item:hover {
-  transform: scale(1.02);
 }
 
 .project-gallery-item:focus-visible {
@@ -5679,12 +5674,7 @@ textarea:focus-visible {
 }
 
 .project-gallery-image {
-  object-fit: cover;
-  transition: transform var(--transition-normal);
-}
-
-.project-gallery-item:hover .project-gallery-image {
-  transform: scale(1.05);
+  object-fit: contain;
 }
 
 /* Category Landing Page */
@@ -6165,34 +6155,35 @@ textarea:focus-visible {
   transform: translateX(-50%);
   z-index: 10;
   display: flex;
-  gap: var(--space-2);
-  padding: var(--space-2);
+  padding: 0 4px;
   background: rgba(0, 0, 0, 0.3);
   border-radius: var(--radius-full);
 }
 
 .carousel-indicator {
-  /* Visual size: 10px, touch target: 44px via padding */
-  width: 10px;
-  height: 10px;
+  /* Separate hit areas so a neighboring slide never steals a click. */
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 8vw, 36px);
+  height: 44px;
   padding: 0;
   margin: 0;
-  background: rgba(255, 255, 255, 0.5);
+  background: transparent;
   border: none;
   border-radius: var(--radius-full);
   cursor: pointer;
-  transition: background var(--transition-fast), transform var(--transition-fast);
-  /* Expand touch target */
-  position: relative;
 }
 
 .carousel-indicator::before {
   content: '';
-  position: absolute;
-  inset: -17px; /* Expand to 44px touch target */
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transition: background var(--transition-fast), transform var(--transition-fast);
 }
 
-.carousel-indicator:hover {
+.carousel-indicator:hover::before {
   background: rgba(255, 255, 255, 0.75);
 }
 
@@ -6201,7 +6192,7 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-.carousel-indicator-active {
+.carousel-indicator-active::before {
   background: white;
   transform: scale(1.2);
 }
